@@ -101,7 +101,7 @@ Can be extended by target plugins.
 
 Maximum number of kernel entries to be included into boot menu.
 
-Defaults to 5.
+Defaults to 3.
 
 ## U_BOOT_ENTRY_LABEL
 
