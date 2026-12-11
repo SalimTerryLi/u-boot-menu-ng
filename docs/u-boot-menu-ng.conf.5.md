@@ -80,6 +80,14 @@ When U_BOOT_SEARCH_METHOD=modulesdir, this options set the filename of kernel im
 
 Whole directory is skipped if kernel image file doesnot exist.
 
+## U_BOOT_KVER_OVERRIDE
+
+Kernel version to prioritize in the boot menu.
+
+When set to a non-empty value, the newest discovered kernel version containing this value is placed as the first entry. The matched version is then removed from the discovered kernel versions and the remaining entries are generated as usual.
+
+Defaults to `''`, which disables the override.
+
 ## U_BOOT_TARGETS
 
 Configures enabled boot targets per kernel image. Separated by space. Built-in options:

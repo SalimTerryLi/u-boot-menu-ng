@@ -19,6 +19,7 @@ U_BOOT_TIMEOUT='50'
 U_BOOT_PROMPT='1'
 U_BOOT_TITLE='U-Boot Menu'
 U_BOOT_SEARCH_METHOD='bootdir'
+U_BOOT_KVER_OVERRIDE=''
 U_BOOT_TARGETS='default rescue'
 U_BOOT_ENTRIES_NUM=5
 U_BOOT_ENTRY_LABEL='Bootable - Linux${KERNEL_VERSION:+ ${KERNEL_VERSION}}${BOOT_TARGET:+ (${BOOT_TARGET})}'
@@ -113,6 +114,7 @@ parse_config_file_impl () {
     printf "U_BOOT_PROMPT='%s'\n" "${U_BOOT_PROMPT}"
     printf "U_BOOT_TITLE='%s'\n" "${U_BOOT_TITLE}"
     printf "U_BOOT_SEARCH_METHOD='%s'\n" "${U_BOOT_SEARCH_METHOD}"
+    printf "U_BOOT_KVER_OVERRIDE='%s'\n" "${U_BOOT_KVER_OVERRIDE}"
     printf "U_BOOT_TARGETS='%s'\n" "${U_BOOT_TARGETS}"
     printf "U_BOOT_ENTRIES_NUM='%s'\n" "${U_BOOT_ENTRIES_NUM}"
     printf "U_BOOT_ENTRY_LABEL='%s'\n" "${U_BOOT_ENTRY_LABEL}"
@@ -276,7 +278,24 @@ find_kernels() {
         exit 1
     fi
     kvers="$("find_kernels_${U_BOOT_SEARCH_METHOD}")"
-    echo "${kvers}" | sort -rV
+    kvers="$(printf "%s\n" "${kvers}" | sort -rV)"
+
+    if [ -n "${U_BOOT_KVER_OVERRIDE}" ]; then
+        override_kver="$(printf "%s\n" "${kvers}" \
+            | grep -m1 -F -- "${U_BOOT_KVER_OVERRIDE}" || true)"
+
+        if [ -n "${override_kver}" ]; then
+            logi "Kernel version override matched: ${override_kver}"
+            printf "%s\n" "${override_kver}"
+            kvers="$(printf "%s\n" "${kvers}" \
+                | grep -vxF -- "${override_kver}" || true)"
+        else
+            logw "No kernel version matches U_BOOT_KVER_OVERRIDE: ${U_BOOT_KVER_OVERRIDE}"
+        fi
+        unset override_kver
+    fi
+
+    printf "%s\n" "${kvers}"
     unset kvers
 }
 
